@@ -3,7 +3,7 @@
 const prisma = require('../lib/prisma');
 const { config } = require('../config');
 const wp = require('./wordpress');
-const { Invalido, tipoDeImagen, limpiar, indicesUsados, hayTexto, lineaDeAutor } = require('./contenido');
+const { Invalido, tipoDeImagen, limpiar, indicesUsados, hayTexto, lineaDeAutor, extractoDelBlog } = require('./contenido');
 
 async function publicar({ user, titulo, categoriaId, autorId, html, archivos, destacada }) {
   // ---- Validación (nada de esto toca WordPress ni la base) ----
@@ -54,6 +54,7 @@ async function publicar({ user, titulo, categoriaId, autorId, html, archivos, de
     const post = await wp.crearBorrador({
       titulo,
       contenido,
+      extracto: extractoDelBlog({ titulo, autor: autorFila, htmlLimpio: limpio }),
       categoriaId,
       destacadaId: destacada !== null ? subidos[aSubir.indexOf(destacada)] : null,
       etiquetaIdValor: etiqueta,

@@ -88,4 +88,15 @@ function lineaDeAutor(a) {
   return `<div class="publicador-autor" style="display:flex;align-items:flex-start;gap:20px;min-height:96px;margin:0 0 60px">${foto}<div style="padding-top:10px"><strong style="display:block;font-size:28px;line-height:28px;font-weight:600;color:#000">${escapar(a.name)}</strong>${cargo}</div></div>`;
 }
 
-module.exports = { Invalido, tipoDeImagen, limpiar, indicesUsados, escapar, hayTexto, lineaDeAutor };
+// Resumen de la tarjeta del Blog, con el mismo formato que los blogs viejos: "BLOG {título} {autor} {cargo} –
+// [Linkedin]" y a continuación el principio del texto, hasta 25 palabras (el largo que usa la web). Un resumen
+// puesto a mano no se recorta solo, por eso se corta acá.
+function extractoDelBlog({ titulo, autor, htmlLimpio, palabras = 25 }) {
+  const texto = sanitizeHtml(htmlLimpio || '', { allowedTags: [], allowedAttributes: {} })
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
+  const encabezado = ['BLOG', titulo, autor && autor.name, autor && autor.role,
+    autor && /^\s*https?:\/\//i.test(autor.linkUrl || '') ? (autor.role ? '– [Linkedin]' : '[Linkedin]') : ''];
+  return [...encabezado.filter(Boolean).join(' ').split(/\s+/), ...texto.split(/\s+/)].filter(Boolean).slice(0, palabras).join(' ');
+}
+
+module.exports = { extractoDelBlog, Invalido, tipoDeImagen, limpiar, indicesUsados, escapar, hayTexto, lineaDeAutor };

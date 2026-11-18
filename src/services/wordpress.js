@@ -79,11 +79,12 @@ async function subirImagen({ buffer, mime, nombre }) {
 const borrarMedio = (id) => wp('DELETE', `/wp/v2/media/${id}?force=true`);
 
 // El estado va fijo en "draft": nunca se publica desde acá.
-async function crearBorrador({ titulo, contenido, categoriaId, destacadaId, etiquetaIdValor }) {
+async function crearBorrador({ titulo, contenido, extracto, categoriaId, destacadaId, etiquetaIdValor }) {
   const p = await wp('POST', '/wp/v2/posts', {
     json: {
       title: titulo,
       content: contenido,
+      ...(extracto ? { excerpt: extracto } : {}),
       status: 'draft',
       categories: [categoriaId],
       ...(destacadaId ? { featured_media: destacadaId } : {}),

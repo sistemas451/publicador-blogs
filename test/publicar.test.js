@@ -426,3 +426,18 @@ test('enviar a WordPress un blog guardado lo saca de los guardados (solo si es t
   assert.strictEqual((await a.post('/api/drafts', formulario({ extra: { guardadoId: id } }))).status, 201);
   assert.strictEqual((await a.get(`/api/guardados/${id}`)).status, 404);
 });
+
+test('resumen de la tarjeta del Blog: formato de los blogs viejos, hasta 25 palabras, y se manda a WordPress', async () => {
+  const { extractoDelBlog } = require('../src/services/contenido');
+  const eduardo = { name: 'Eduardo U. García', role: 'Ing. Electricista – Fundador de MYSELEC', linkUrl: 'https://www.linkedin.com/in/x' };
+  assert.strictEqual(
+    extractoDelBlog({ titulo: '¿Por qué la calidad?', autor: eduardo, htmlLimpio: '<p>Llevo más de <strong>30 años</strong> capacitando y formando personal de distribución, mantenimiento y obras en empresas.</p>' }),
+    'BLOG ¿Por qué la calidad? Eduardo U. García Ing. Electricista – Fundador de MYSELEC – [Linkedin] Llevo más de 30 años capacitando y formando personal',
+  );
+  assert.strictEqual(extractoDelBlog({ titulo: 'T', autor: { name: 'Ana' }, htmlLimpio: '<p>a &amp; b</p>' }), 'BLOG T Ana a & b');
+  assert.strictEqual(extractoDelBlog({ titulo: 'T', autor: { name: 'Ana', linkUrl: 'https://x.com/a' }, htmlLimpio: '' }), 'BLOG T Ana [Linkedin]');
+  assert.strictEqual(extractoDelBlog({ titulo: 'T', autor: eduardo, htmlLimpio: Array(60).fill('palabra').join(' ') }).split(' ').length, 25);
+  const c = await entrar('extracto');
+  await c.post('/api/drafts', formulario({ title: 'Con resumen', html: '<p>Primer párrafo del blog con varias palabras.</p>' }));
+  assert.match(wpSim.posts[0].excerpt, /^BLOG Con resumen Romina .* Marketing Primer párrafo del blog con varias palabras\.$/);
+});
