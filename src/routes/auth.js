@@ -18,6 +18,31 @@ async function registrarIngreso(req, email, userId, success) {
   prisma.loginLog.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 90 * 24 * 3600 * 1000) } } }).catch(() => {});
 }
 
+// Ingreso con el pase de Cloudflare Access: la persona ya se identificó con Google y Cloudflare comprobó que está en el
+// grupo de la app. Acá manda además la lista propia: tiene que estar dada de alta y activa.
+router.post('/cloudflare', async (req, res) => {
+  if (!req.pase) return res.status(404).json({ error: 'No existe.' });
+  const correo = req.pase.email;
+  const user = await prisma.user.findUnique({ where: { email: correo } });
+  await registrarIngreso(req, correo, user && user.id, Boolean(user && user.active));
+  if (!user || !user.active) return res.status(403).json({ error: 'Tu cuenta todavía no tiene acceso al Publicador. Pedíselo a Sistemas.', sinAcceso: true });
+  res.cookie(A.COOKIE, A.firmarSesion(user.id), A.opcionesCookie());
+  res.json({ user: A.publico(user), google: true });
+});
+
+// Salir detrás de Cloudflare: cierra también la sesión del equipo (vale para todas las apps) y vuelve al portal. Si no,
+// se volvería a entrar solo apenas carga la pantalla.
+const SALIDA_CF = '/cdn-cgi/access/logout';
+function rutaDeSalida() {
+  const { cloudflare: { equipo }, portalUrl } = config;
+  if (!equipo || !/^https:\/\/[a-z0-9.-]+\/?$/.test(portalUrl)) return SALIDA_CF;
+  return `${equipo}${SALIDA_CF}?returnTo=${encodeURIComponent(portalUrl)}`;
+}
+
+// Con Cloudflare, el único ingreso es con Google: las rutas de contraseña dejan de existir.
+const CON_CLAVE = ['/login', '/check-token', '/accept-invite', '/reset', '/forgot'];
+router.all(CON_CLAVE, (req, res, next) => (req.pase ? res.status(404).json({ error: 'No existe.' }) : next()));
+
 router.post('/login', async (req, res) => {
   const { email, password } = req.body || {};
   if (!texto(email, 254) || !texto(password, 200)) return res.status(400).json({ error: 'Completá el correo y la contraseña.' });
@@ -35,10 +60,10 @@ router.post('/login', async (req, res) => {
 
 router.post('/logout', (req, res) => {
   res.clearCookie(A.COOKIE, { ...A.opcionesCookie(), maxAge: undefined });
-  res.json({ ok: true });
+  res.json({ ok: true, ...(req.pase ? { salida: rutaDeSalida() } : {}) });
 });
 
-router.get('/me', A.sesion, (req, res) => res.json({ user: A.publico(req.user) }));
+router.get('/me', A.sesion, (req, res) => res.json({ user: A.publico(req.user), google: Boolean(req.pase) }));
 
 // Para que la pantalla sepa si el enlace del mail todavía sirve antes de mostrar el formulario.
 router.post('/check-token', async (req, res) => {

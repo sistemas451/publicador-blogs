@@ -12,7 +12,7 @@ const conEstado = (u) => ({ ...A.publico(u), pendiente: !u.passwordChangedAt, cr
 
 router.get('/', async (req, res) => {
   const lista = await prisma.user.findMany({ orderBy: { createdAt: 'asc' } });
-  res.json({ users: lista.map(conEstado) });
+  res.json({ users: lista.map((u) => (req.pase ? { ...conEstado(u), pendiente: false } : conEstado(u))) });
 });
 
 // Invita a alguien: crea el usuario sin contraseña y le manda el enlace. Reinvitar a alguien pendiente genera un enlace nuevo.
@@ -23,6 +23,13 @@ router.post('/invite', async (req, res) => {
   if (typeof name !== 'string' || !name.trim() || name.length > 100) return res.status(400).json({ error: 'Falta el nombre.' });
 
   let user = await prisma.user.findUnique({ where: { email: correo } });
+  // Detrás de Cloudflare se entra con la cuenta de Google: alcanza con darlo de alta, sin contraseña ni mail.
+  if (req.pase) {
+    if (user) return res.status(409).json({ error: 'Ese correo ya tiene un usuario.' });
+    const sinClave = await A.hashPassword(crypto.randomBytes(32).toString('hex'));
+    user = await prisma.user.create({ data: { email: correo, name: name.trim(), passwordHash: sinClave } });
+    return res.status(201).json({ user: { ...conEstado(user), pendiente: false } });
+  }
   if (user && user.passwordChangedAt) return res.status(409).json({ error: 'Ese correo ya tiene un usuario.' });
   if (!user) {
     // Contraseña al azar que nadie conoce: no se puede entrar hasta aceptar la invitación.

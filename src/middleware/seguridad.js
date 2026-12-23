@@ -41,15 +41,33 @@ function origenPropio(req, res, next) {
   next();
 }
 
-// Autenticación: por defecto 15 intentos por IP cada 15 minutos.
+// Con Cloudflare Access prendido, ningún pedido pasa sin el pase. Eso cierra la dirección de Railway
+// (*.up.railway.app), que no pasa por Cloudflare y por lo tanto no lo trae.
+const exigirPase = (cloudflare) => async (req, res, next) => {
+  let r;
+  try { r = await cloudflare.verificar(req.get('cf-access-jwt-assertion')); } catch (e) {
+    console.error('Pase de Cloudflare:', e.code || e.name);
+    r = { motivo: 'error_al_verificar' };
+  }
+  if (!r.email) {
+    if (r.motivo !== 'pase_ausente') console.warn(`Pase de Cloudflare rechazado: ${r.motivo}`);
+    return res.status(403).type('text/plain').send('Acceso no permitido. Ingresá desde la dirección de la empresa.');
+  }
+  req.pase = { email: r.email };
+  next();
+};
+
+// Autenticación: por defecto 15 intentos por IP cada 15 minutos. Con el pase de Cloudflare no hay contraseña que
+// adivinar (solo se consulta quién es), así que no se cuenta.
 function limiteAuth(limite = 15) {
   return rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: limite,
+    skip: (req) => Boolean(req.pase),
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { error: 'Demasiados intentos. Probá de nuevo en unos minutos.' },
   });
 }
 
-module.exports = { cabeceras, corsLimitado, origenPropio, limiteAuth };
+module.exports = { cabeceras, corsLimitado, origenPropio, limiteAuth, exigirPase };

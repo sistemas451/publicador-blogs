@@ -28,6 +28,13 @@ const config = {
     tagSlug: process.env.WP_TAG_SLUG || 'publicador',
   },
   resend: { apiKey: process.env.RESEND_API_KEY || '', from: process.env.RESEND_FROM || '' },
+  // Cloudflare Access: con las dos variables cargadas, la app solo acepta pedidos que pasaron por Cloudflare y entra
+  // directo con la identidad de Google que Cloudflare ya comprobó. Sin ellas sigue el ingreso con contraseña.
+  cloudflare: {
+    equipo: (process.env.CF_ACCESS_EQUIPO || '').trim().toLowerCase().replace(/\/+$/, ''), // https://<equipo>.cloudflareaccess.com
+    aud: (process.env.CF_ACCESS_AUD || '').trim(), // "Application Audience (AUD) Tag" de la app
+  },
+  portalUrl: (process.env.PORTAL_URL || 'https://portal.crmmyselec.com.ar/').trim(), // a dónde se vuelve al salir
   maxImageMb: num(process.env.MAX_IMAGE_MB, 5),
   maxImages: num(process.env.MAX_IMAGES, 10),
 };
@@ -41,6 +48,13 @@ if (!isProd && config.jwtSecret.length < 32) {
 // Orígenes desde los que se aceptan pedidos (en desarrollo, también el servidor de Vite).
 config.origenesPermitidos = [config.appUrl, ...(isProd ? [] : ['http://localhost:5173'])];
 
+// Cloudflare a medias o con una dirección rara: mejor no arrancar que quedar abierto sin darse cuenta.
+function validarCloudflare(cf = config.cloudflare) {
+  if ((cf.equipo || cf.aud) && (!cf.equipo || !cf.aud || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(cf.equipo))) {
+    throw new Error('CF_ACCESS_EQUIPO y CF_ACCESS_AUD van juntas, y el equipo es https://<nombre>.cloudflareaccess.com');
+  }
+}
+
 // En producción el servidor no arranca sin lo imprescindible (nunca con un secreto vacío o corto).
 function validarProduccion() {
   const faltan = [];
@@ -50,4 +64,4 @@ function validarProduccion() {
   if (faltan.length) throw new Error('Faltan variables obligatorias: ' + faltan.join(', '));
 }
 
-module.exports = { config, validarProduccion };
+module.exports = { config, validarProduccion, validarCloudflare };

@@ -1,19 +1,46 @@
-// Pantallas del publicador, sin estilo. Todo el texto de usuarios y borradores se inserta con textContent;
+// Pantallas del publicador. Todo el texto de usuarios y borradores se inserta con textContent;
 // el único innerHTML es el de la vista previa, que viene ya limpiado por el servidor.
 const $ = (id) => document.getElementById(id);
 const formularios = ['f-login', 'f-olvide', 'f-clave'];
 let usuario = null;
+let conGoogle = false; // se entró con la cuenta de Google (por Cloudflare): no hay contraseñas
 
 function mostrar(id) {
   for (const f of formularios) $(f).hidden = f !== id;
   $('panel').hidden = id !== 'panel';
+  $('ingreso').hidden = id === 'panel';
+  $('cargando').hidden = true;
+  $('sin-acceso').hidden = id !== 'sin-acceso';
 }
+let relojAviso = 0;
 function aviso(texto, error) {
-  $('mensaje').textContent = texto || '';
-  $('mensaje').style.color = error ? 'crimson' : 'green';
+  const m = $('mensaje');
+  clearTimeout(relojAviso);
+  m.hidden = !texto;
+  m.textContent = texto || '';
+  m.className = `aviso ${error ? 'peligro' : 'ok'}`;
+  if (texto) relojAviso = setTimeout(() => { m.hidden = true; }, error ? 14000 : 9000);
+}
+// Arma un elemento: crear('button', { className, onclick… }, hijos…)
+function crear(etiqueta, props, ...hijos) {
+  const e = Object.assign(document.createElement(etiqueta), props);
+  e.append(...hijos.filter((h) => h !== null && h !== undefined && h !== false && h !== ''));
+  return e;
+}
+const boton = (texto, onclick, clase = '') => crear('button', { type: 'button', className: `boton chico ${clase}`.trim(), onclick }, texto);
+const estado = (texto, clase = '') => crear('span', { className: `estado ${clase}`.trim() }, texto);
+const fila = (titulo, detalle, ...resto) => crear('li', {}, crear('div', { className: 'datos' }, crear('b', {}, titulo), crear('small', {}, detalle)), ...resto);
+const vacia = (texto) => crear('li', { className: 'vacia' }, texto);
+
+// Si no se pudo llegar al servidor, casi siempre es que venció el ingreso con Google. No se recarga la página (se perdería
+// lo escrito): al volver a entrar desde otra pestaña, esta sigue andando.
+async function pedir(ruta, opciones) {
+  try { return await fetch('/api' + ruta, opciones); } catch {
+    throw new Error('No se pudo conectar. Si la página estuvo abierta mucho tiempo, abrí el Publicador en otra pestaña para volver a ingresar y después probá de nuevo acá: no se pierde lo que escribiste.');
+  }
 }
 async function api(metodo, ruta, cuerpo) {
-  const r = await fetch('/api' + ruta, {
+  const r = await pedir(ruta, {
     method: metodo,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
@@ -25,7 +52,7 @@ async function api(metodo, ruta, cuerpo) {
   return json;
 }
 async function apiForm(metodo, ruta, fd) {
-  const r = await fetch('/api' + ruta, { method: metodo, body: fd });
+  const r = await pedir(ruta, { method: metodo, body: fd });
   let json = {};
   try { json = await r.json(); } catch { /* sin cuerpo */ }
   if (!r.ok) throw new Error(json.error || 'Algo salió mal.');
@@ -39,12 +66,7 @@ const enviar = (form, fn) => form.addEventListener('submit', async (e) => {
 });
 // Botón que abre el borrador directo en el editor de WordPress (pestaña nueva). Solo para administradores: pide
 // estar logueado en WordPress.
-function botonWordpress(url, texto) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = texto;
-  b.onclick = () => window.open(url, '_blank', 'noopener');
-  return b;
-}
+const botonWordpress = (url, texto) => boton(texto, () => window.open(url, '_blank', 'noopener'));
 const fecha = (iso) => new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
 // ---------- Vistas del panel ----------
@@ -52,6 +74,10 @@ const VISTAS = ['nuevo', 'lista', 'usuarios', 'autores'];
 async function irA(vista) {
   aviso('');
   for (const v of VISTAS) $('v-' + v).hidden = v !== vista;
+  document.querySelectorAll('[data-vista]').forEach((b) => {
+    if (b.dataset.vista === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.title; } else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
   try {
     if (vista === 'nuevo') await prepararFormulario();
     if (vista === 'lista') await cargarBorradores();
@@ -64,7 +90,13 @@ document.querySelectorAll('[data-vista]').forEach((b) => { b.onclick = () => irA
 async function mostrarPanel(user) {
   usuario = user;
   mostrar('panel');
-  $('yo').textContent = `${user.name} (${user.email})`;
+  $('yo').textContent = user.name;
+  $('yo').title = user.email;
+  $('rol').textContent = user.isAdmin ? 'Administrador' : 'Marketing';
+  $('avatar').textContent = user.name.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  $('ayuda-usuarios').textContent = conGoogle ? 'Quiénes pueden usar el Publicador. Entran con su cuenta de Google y además tienen que estar en el grupo de Google de Marketing.' : 'Quiénes pueden usar el Publicador.';
+  $('titulo-invitar').textContent = conGoogle ? 'Dar acceso a alguien' : 'Invitar a alguien';
+  $('b-invitar').textContent = conGoogle ? 'Dar acceso' : 'Invitar';
   $('nav-usuarios').hidden = !user.isAdmin;
   $('nav-autores').hidden = !user.isAdmin;
   await irA('nuevo');
@@ -173,25 +205,13 @@ function pintarImagenes() {
   ol.replaceChildren();
   imgs.forEach((im, i) => {
     if (im.quitada) return;
-    const li = document.createElement('li');
-    const mini = document.createElement('img');
-    mini.src = im.url; mini.alt = ''; mini.width = 80;
-    li.append(mini, ` ${im.file.name} (${(im.file.size / 1024 / 1024).toFixed(1)} MB) `);
-    const alt = document.createElement('input');
-    alt.type = 'text'; alt.placeholder = 'Texto alternativo (describe la imagen)'; alt.size = 40; alt.maxLength = 200; alt.value = im.alt;
-    alt.oninput = () => { im.alt = alt.value; };
-    const ins = document.createElement('button');
-    ins.type = 'button'; ins.textContent = 'Insertar en el texto';
-    ins.onclick = () => insertarImagen(i);
-    const quitar = document.createElement('button');
-    quitar.type = 'button'; quitar.textContent = 'Quitar';
-    quitar.onclick = () => quitarImagen(i);
-    const lab = document.createElement('label');
-    const radio = document.createElement('input');
-    radio.type = 'radio'; radio.name = 'destacada'; radio.value = String(i);
-    radio.checked = destacadaSel === String(i);
-    lab.append(radio, ' Destacada');
-    li.append(alt, ' ', ins, ' ', lab, ' ', quitar);
+    const alt = crear('input', { type: 'text', placeholder: 'Texto alternativo (describe la imagen)', maxLength: 200, value: im.alt, oninput: () => { im.alt = alt.value; } });
+    alt.setAttribute('aria-label', `Texto alternativo de ${im.file.name}`);
+    const radio = crear('input', { type: 'radio', name: 'destacada', value: String(i), checked: destacadaSel === String(i) });
+    const li = crear('li', {}, crear('img', { src: im.url, alt: '' }),
+      crear('div', { className: 'datos' }, `${im.file.name} (${(im.file.size / 1024 / 1024).toFixed(1)} MB)`, alt),
+      crear('label', { className: 'opcion' }, radio, 'Destacada'),
+      boton('Insertar en el texto', () => insertarImagen(i)), boton('Quitar', () => quitarImagen(i), 'borrar'));
     ol.appendChild(li);
   });
   if (!imgs.some((im, i) => !im.quitada && destacadaSel === String(i))) destacadaSel = '';
@@ -453,16 +473,13 @@ $('f-blog').addEventListener('submit', async (e) => {
   try {
     const { fd } = datosDelFormulario();
     if (guardadoActual) fd.append('guardadoId', guardadoActual);
-    const r = await fetch('/api/drafts', { method: 'POST', body: fd, credentials: 'same-origin' });
+    const r = await pedir('/drafts', { method: 'POST', body: fd, credentials: 'same-origin' });
     let json = {};
     try { json = await r.json(); } catch { /* sin cuerpo */ }
     if (!r.ok) throw new Error(json.error || 'No se pudo crear el borrador.');
     const res = $('resultado');
-    const p = document.createElement('p');
-    p.style.color = 'green';
-    p.textContent = `Listo: el borrador "${json.draft.title}" quedó creado. Facundo lo va a revisar y publicar.`;
-    res.appendChild(p);
-    for (const a of json.advertencias || []) { const w = document.createElement('p'); w.style.color = 'darkorange'; w.textContent = a; res.appendChild(w); }
+    res.appendChild(crear('p', { className: 'aviso ok' }, `Listo: el borrador "${json.draft.title}" quedó creado. Facundo lo va a revisar y publicar.`));
+    for (const a of json.advertencias || []) res.appendChild(crear('p', { className: 'aviso alerta' }, a));
     if (usuario && usuario.isAdmin && json.draft.wpEditUrl) res.appendChild(botonWordpress(json.draft.wpEditUrl, 'Revisar en WordPress'));
     limpiarFormulario(); // (si venía de un guardado, el servidor ya lo borró)
   } catch (err) {
@@ -499,9 +516,7 @@ function mostrarEditando(fechaGuardado) {
   if (!guardadoActual) { p.hidden = true; p.replaceChildren(); return; }
   p.hidden = false;
   p.replaceChildren(`Estás siguiendo un blog guardado en la app${fechaGuardado ? ` (última vez: ${horaCorta(fechaGuardado)})` : ''}. `);
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = 'Empezar uno nuevo';
-  b.onclick = () => { if (!sucio || confirm('Hay cambios sin guardar. ¿Empezar uno nuevo igual?')) { limpiarFormulario(); aviso(''); } };
+  const b = boton('Empezar uno nuevo', () => { if (!sucio || confirm('Hay cambios sin guardar. ¿Empezar uno nuevo igual?')) { limpiarFormulario(); aviso(''); } });
   p.appendChild(b);
 }
 $('b-guardar').onclick = async () => {
@@ -511,7 +526,7 @@ $('b-guardar').onclick = async () => {
   try {
     const { fd, alts } = datosDelFormulario();
     fd.append('alts', JSON.stringify(alts));
-    const r = await fetch(guardadoActual ? `/api/guardados/${guardadoActual}` : '/api/guardados', { method: guardadoActual ? 'PUT' : 'POST', body: fd, credentials: 'same-origin' });
+    const r = await pedir(guardadoActual ? `/guardados/${guardadoActual}` : '/guardados', { method: guardadoActual ? 'PUT' : 'POST', body: fd, credentials: 'same-origin' });
     let json = {};
     try { json = await r.json(); } catch { /* sin cuerpo */ }
     if (!r.ok) throw new Error(json.error || 'No se pudo guardar.');
@@ -530,22 +545,14 @@ async function cargarGuardados() {
   const { guardados } = await api('GET', '/guardados');
   const ul = $('guardados');
   ul.replaceChildren();
-  if (!guardados.length) { const li = document.createElement('li'); li.textContent = 'No hay blogs guardados en la app.'; ul.appendChild(li); return; }
+  if (!guardados.length) { ul.appendChild(vacia('No hay blogs guardados en la app.')); return; }
   for (const g of guardados) {
-    const li = document.createElement('li');
-    const t = document.createElement('b'); t.textContent = g.title || '(sin título)';
-    li.append(t, ` — guardado el ${horaCorta(g.updatedAt)}${g.imagenes ? ` — ${g.imagenes} ${g.imagenes === 1 ? 'imagen' : 'imágenes'}` : ''}${usuario.isAdmin ? ` — de ${g.by}` : ''} `);
-    const seguir = document.createElement('button');
-    seguir.type = 'button'; seguir.textContent = 'Seguir editando';
-    seguir.onclick = () => abrirGuardado(g.id);
-    const borrar = document.createElement('button');
-    borrar.type = 'button'; borrar.textContent = 'Borrar';
-    borrar.onclick = async () => {
+    const borrar = async () => {
       if (!confirm(`¿Borrar "${g.title || 'sin título'}" de la app? No se puede recuperar.`)) return;
       try { await api('DELETE', `/guardados/${g.id}`); if (guardadoActual === g.id) limpiarFormulario(); await cargarGuardados(); } catch (err) { aviso(err.message, true); }
     };
-    li.append(seguir, ' ', borrar);
-    ul.appendChild(li);
+    const detalle = [`Guardado el ${horaCorta(g.updatedAt)}`, g.imagenes && `${g.imagenes} ${g.imagenes === 1 ? 'imagen' : 'imágenes'}`, usuario.isAdmin && `de ${g.by}`].filter(Boolean).join(' · ');
+    ul.appendChild(fila(g.title || '(sin título)', detalle, boton('Borrar', borrar, 'borrar'), boton('Seguir editando', () => abrirGuardado(g.id), 'principal')));
   }
 }
 
@@ -556,7 +563,7 @@ async function abrirGuardado(id) {
     const { guardado: g } = await api('GET', `/guardados/${id}`);
     const files = [];
     for (const im of g.imagenes) {
-      const r = await fetch(`/api/guardados/${id}/imagenes/${im.posicion}`, { credentials: 'same-origin' });
+      const r = await pedir(`/guardados/${id}/imagenes/${im.posicion}`, { credentials: 'same-origin' });
       if (!r.ok) throw new Error('No se pudo traer una de las imágenes guardadas.');
       files.push({ file: new File([await r.blob()], im.nombre, { type: im.mime }), alt: im.alt });
     }
@@ -592,21 +599,17 @@ async function cargarBorradores() {
   const { drafts } = await api('GET', '/drafts');
   const ul = $('borradores');
   ul.replaceChildren();
-  if (!drafts.length) { const li = document.createElement('li'); li.textContent = 'Todavía no hay borradores.'; ul.appendChild(li); return; }
+  if (!drafts.length) { ul.appendChild(vacia('Todavía no hay borradores.')); return; }
+  const ESTADOS = {
+    publish: ['Publicado', 'ok'], future: ['Programado', 'ok'], draft: ['En borrador, falta publicar', 'alerta'], pending: ['Pendiente de revisión', 'alerta'],
+    private: ['Publicado como privado', ''], trash: ['En la papelera de WordPress', ''], borrado: ['Ya no está en WordPress', ''],
+  };
   for (const d of drafts) {
-    const li = document.createElement('li');
-    const ESTADOS = { publish: 'PUBLICADO', future: 'programado para publicarse', draft: 'en borrador (falta revisar y publicar)', pending: 'pendiente de revisión', private: 'publicado como privado', trash: 'en la papelera de WordPress', borrado: 'ya no está en WordPress' };
-    const estado = d.status !== 'CREADO' ? 'no se pudo crear' : d.wpEstado ? ESTADOS[d.wpEstado] || d.wpEstado : 'creado (no se pudo consultar el estado)';
-    li.append(`${fecha(d.createdAt)} — `);
-    const t = document.createElement('b'); t.textContent = d.title; li.appendChild(t);
-    li.append(` — ${estado}${usuario.isAdmin ? ` — cargado por ${d.by}` : ''} `);
-    if (d.wpLink) {
-      const v = document.createElement('a');
-      v.href = d.wpLink; v.target = '_blank'; v.rel = 'noopener noreferrer'; v.textContent = 'Ver el blog';
-      li.append(v, ' ');
-    }
+    const [texto, clase] = d.status !== 'CREADO' ? ['No se pudo crear', 'peligro'] : d.wpEstado ? ESTADOS[d.wpEstado] || [d.wpEstado, ''] : ['Creado, no se pudo consultar el estado', ''];
+    const li = fila(d.title, `${fecha(d.createdAt)}${usuario.isAdmin ? ` · cargado por ${d.by}` : ''}`, estado(texto, clase));
+    if (d.wpLink) li.append(crear('a', { className: 'boton chico', href: d.wpLink, target: '_blank', rel: 'noopener noreferrer' }, 'Ver el blog'));
     if (usuario.isAdmin && d.wpEditUrl && d.wpEstado !== 'borrado') {
-      li.appendChild(botonWordpress(d.wpEditUrl, ['publish', 'private', 'future'].includes(d.wpEstado) ? 'Editar en WordPress' : 'Revisar en WordPress'));
+      li.append(botonWordpress(d.wpEditUrl, ['publish', 'private', 'future'].includes(d.wpEstado) ? 'Editar en WordPress' : 'Revisar en WordPress'));
     }
     ul.appendChild(li);
   }
@@ -632,28 +635,20 @@ async function cargarAutores() {
   const { authors } = await api('GET', '/authors?todos=1');
   const ul = $('autores');
   ul.replaceChildren();
+  if (!authors.length) ul.appendChild(vacia('Todavía no hay autores.'));
   for (const a of authors) {
-    const li = document.createElement('li');
-    if (a.photoUrl) {
-      const f = document.createElement('img');
-      f.src = a.photoUrl; f.alt = ''; f.width = 40; f.height = 40; f.style.cssText = 'border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px';
-      li.appendChild(f);
-    }
-    li.append(`${a.name}${a.role ? ' · ' + a.role : ''}${a.linkUrl ? ' (' + a.linkUrl + ')' : ''}${a.active ? '' : ' [desactivado]'} `);
-    const cambiar = document.createElement('input');
-    cambiar.type = 'file'; cambiar.accept = 'image/jpeg,image/png,image/webp'; cambiar.title = a.photoUrl ? 'Cambiar foto' : 'Agregar foto';
-    cambiar.onchange = async () => {
-      if (!cambiar.files[0]) return;
-      const fd = new FormData(); fd.append('foto', cambiar.files[0]);
+    const archivo = crear('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: async () => {
+      if (!archivo.files[0]) return;
+      const fd = new FormData(); fd.append('foto', archivo.files[0]);
       try { aviso('Subiendo la foto...'); await apiForm('PATCH', '/authors/' + a.id, fd); aviso('Foto actualizada.'); await cargarAutores(); } catch (err) { aviso(err.message, true); }
-    };
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = a.active ? 'Desactivar' : 'Activar';
-    b.onclick = async () => {
+    } });
+    const alternar = async () => {
       try { await api('PATCH', '/authors/' + a.id, { active: !a.active }); await cargarAutores(); } catch (err) { aviso(err.message, true); }
     };
-    li.append(b, ' ', cambiar);
+    const li = fila(a.name, [a.role, a.linkUrl].filter(Boolean).join(' · ') || 'Sin cargo', !a.active && estado('Desactivado'),
+      archivo, boton(a.photoUrl ? 'Cambiar foto' : 'Agregar foto', () => archivo.click()), boton(a.active ? 'Desactivar' : 'Activar', alternar));
+    if (a.photoUrl) li.prepend(crear('img', { className: 'foto', src: a.photoUrl, alt: '' }));
+    if (!a.active) li.classList.add('inactivo');
     ul.appendChild(li);
   }
 }
@@ -672,22 +667,19 @@ async function cargarUsuarios() {
   const ul = $('usuarios');
   ul.replaceChildren();
   for (const u of users) {
-    const li = document.createElement('li');
-    li.textContent = `${u.name} <${u.email}>${u.isAdmin ? ' [admin]' : ''}${u.pendiente ? ' [pendiente]' : ''}${u.active ? '' : ' [desactivado]'} `;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = u.active ? 'Desactivar' : 'Activar';
-    b.onclick = async () => {
+    const alternar = async () => {
       try { await api('PATCH', '/users/' + u.id, { active: !u.active }); await cargarUsuarios(); } catch (err) { aviso(err.message, true); }
     };
-    li.appendChild(b);
+    const li = fila(u.name, u.email, u.isAdmin && estado('Administrador', 'ok'), u.pendiente && estado('Invitación pendiente', 'alerta'), !u.active && estado('Desactivado'),
+      u.id !== usuario.id && boton(u.active ? 'Desactivar' : 'Activar', alternar));
+    if (!u.active) li.classList.add('inactivo');
     ul.appendChild(li);
   }
 }
 enviar($('f-invitar'), async (d) => {
   await api('POST', '/users/invite', d);
   $('f-invitar').reset();
-  aviso('Invitación enviada.');
+  aviso(conGoogle ? 'Listo: ya tiene acceso en la app. Falta sumar su cuenta al grupo de Google de Marketing, si todavía no está.' : 'Invitación enviada.');
   await cargarUsuarios();
 });
 
@@ -705,8 +697,11 @@ enviar($('f-olvide'), async (d) => {
   aviso(r.mensaje);
 });
 $('salir').onclick = async () => {
-  await api('POST', '/auth/logout');
+  if (sucio && editor.textContent.trim() && !confirm('Hay cambios sin guardar. ¿Salir igual?')) return;
+  let salida = null;
+  try { ({ salida } = await api('POST', '/auth/logout')); } catch (err) { aviso(err.message, true); return; }
   usuario = null;
+  if (salida) { sucio = false; location.href = salida; return; } // cierra también la sesión de Google en Cloudflare y vuelve al portal
   limpiarFormulario();
   aviso('');
   mostrar('f-login');
@@ -739,10 +734,17 @@ async function pantallaDeEnlace(tipo) {
 (async () => {
   if (location.pathname === '/aceptar-invitacion') return pantallaDeEnlace('invite');
   if (location.pathname === '/restablecer') return pantallaDeEnlace('reset');
-  try {
-    const { user } = await api('GET', '/auth/me');
-    await mostrarPanel(user);
-  } catch {
-    mostrar('f-login');
-  }
+  const entrar = async ({ user, google }) => { conGoogle = Boolean(google); await mostrarPanel(user); };
+  try { return await entrar(await api('GET', '/auth/me')); } catch { /* todavía no hay sesión */ }
+  // Detrás de Cloudflare la persona ya se identificó con Google: se entra directo.
+  let r;
+  try { r = await fetch('/api/auth/cloudflare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch { r = null; }
+  const json = r ? await r.json().catch(() => ({})) : {};
+  if (r && r.ok) return entrar(json);
+  if (json.sinAcceso) { $('sin-acceso-texto').textContent = json.error; return mostrar('sin-acceso'); }
+  mostrar('f-login');
 })();
+$('cambiar-cuenta').onclick = async () => {
+  const r = await fetch('/api/auth/logout', { method: 'POST' }).then((x) => x.json()).catch(() => ({}));
+  location.href = r.salida || '/';
+};

@@ -3,135 +3,174 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Publicador de blogs</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Publicador de blogs · Myselec</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/marca.css?v=marca1">
+  <link rel="stylesheet" href="/publicador.css?v=marca1">
+  <script src="/tema.js?v=marca1"></script>
 </head>
 <body>
-  <h1>Publicador de blogs</h1>
-  <p id="mensaje"></p>
+  <div class="ingreso" id="ingreso">
+    <div class="caja">
+      <img src="/logo-myselec.svg" alt="Myselec">
+      <h1>Publicador de blogs</h1>
+      <p id="cargando" class="nota">Entrando…</p>
+      <div id="sin-acceso" hidden>
+        <div class="aviso peligro" id="sin-acceso-texto" role="alert"></div>
+        <button class="boton principal" id="cambiar-cuenta" type="button">Entrar con otra cuenta</button>
+      </div>
 
-  <form id="f-login" hidden>
-    <h2>Ingresar</h2>
-    <p><label>Correo<br><input type="email" name="email" required autocomplete="username"></label></p>
-    <p><label>Contraseña<br><input type="password" name="password" required autocomplete="current-password"></label></p>
-    <p><button type="submit">Ingresar</button></p>
-    <p><a href="#" id="ir-olvide">Olvidé mi contraseña</a></p>
-  </form>
+      <form id="f-login" hidden>
+        <label>Correo<input type="email" name="email" required autocomplete="username"></label>
+        <label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="boton principal" type="submit">Ingresar</button>
+        <p class="nota"><a href="#" id="ir-olvide">Olvidé mi contraseña</a></p>
+      </form>
 
-  <form id="f-olvide" hidden>
-    <h2>Recuperar contraseña</h2>
-    <p><label>Correo<br><input type="email" name="email" required></label></p>
-    <p><button type="submit">Enviar enlace</button> <a href="#" id="ir-login">Volver</a></p>
-  </form>
+      <form id="f-olvide" hidden>
+        <h2>Recuperar contraseña</h2>
+        <label>Correo<input type="email" name="email" required></label>
+        <button class="boton principal" type="submit">Enviar enlace</button>
+        <p class="nota"><a href="#" id="ir-login">Volver</a></p>
+      </form>
 
-  <form id="f-clave" hidden>
-    <h2 id="titulo-clave"></h2>
-    <p id="quien"></p>
-    <p id="fila-nombre"><label>Nombre<br><input type="text" name="name" maxlength="100"></label></p>
-    <p><label>Contraseña nueva (10 a 72 caracteres)<br><input type="password" name="password" required minlength="10" maxlength="72" autocomplete="new-password"></label></p>
-    <p><button type="submit">Guardar contraseña</button></p>
-  </form>
+      <form id="f-clave" hidden>
+        <h2 id="titulo-clave"></h2>
+        <p id="quien"></p>
+        <label id="fila-nombre">Nombre<input type="text" name="name" maxlength="100"></label>
+        <label>Contraseña nueva (10 a 72 caracteres)<input type="password" name="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+        <button class="boton principal" type="submit">Guardar contraseña</button>
+      </form>
+    </div>
+  </div>
 
-  <section id="panel" hidden>
-    <p>Sesión iniciada como <b id="yo"></b>. <button id="salir" type="button">Salir</button></p>
-    <nav>
-      <button type="button" data-vista="nuevo">Nuevo blog</button>
-      <button type="button" data-vista="lista">Mis borradores</button>
-      <button type="button" data-vista="usuarios" id="nav-usuarios" hidden>Usuarios</button>
-      <button type="button" data-vista="autores" id="nav-autores" hidden>Autores</button>
-    </nav>
-    <hr>
+  <div class="app" id="panel" hidden>
+    <header class="barra">
+      <span class="logo-marca"><img src="/logo-myselec.svg" alt="Myselec"></span>
+      <div class="app-id"><span class="app-nombre">Publicador de blogs</span></div>
+      <nav class="nav" aria-label="Secciones">
+        <button type="button" class="nav-item" data-vista="nuevo" title="Nuevo blog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Nuevo blog</span></button>
+        <button type="button" class="nav-item" data-vista="lista" title="Mis borradores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Mis borradores</span></button>
+        <button type="button" class="nav-item" data-vista="autores" id="nav-autores" title="Autores" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Autores</span></button>
+        <button type="button" class="nav-item" data-vista="usuarios" id="nav-usuarios" title="Usuarios" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></svg><span>Usuarios</span></button>
+      </nav>
+      <div class="usuario">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span class="usuario-datos"><b id="yo"></b><small id="rol"></small></span>
+        <button class="btn-icono" id="salir" type="button" title="Salir" aria-label="Salir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
+    </header>
+    <div class="franja">
+      <div class="franja-gris"><h1 class="franja-titulo" id="titulo">Nuevo blog</h1></div>
+      <div class="franja-azul">
+        <div class="elegir-diseno" role="group" aria-label="Diseño de la pantalla">
+          <button type="button" data-dir="a" aria-pressed="true" title="Diseño A · Franja">A</button>
+          <button type="button" data-dir="b" aria-pressed="false" title="Diseño B · Riel">B</button>
+          <button type="button" data-dir="c" aria-pressed="false" title="Diseño C · Ficha">C</button>
+        </div>
+      </div>
+    </div>
 
+    <main class="contenido">
     <section id="v-nuevo" hidden>
-      <h2>Nuevo blog</h2>
-      <p>Esto crea un <b>borrador</b> en la web. No se publica: lo revisa y lo publica Facundo.</p>
+      <p class="intro">Escribilo acá y mandalo a la web como <b>borrador</b>. No se publica solo: Facundo lo revisa y lo publica.</p>
+      <p id="editando" class="aviso info" hidden></p>
       <form id="f-blog">
-        <fieldset style="max-width:800px">
-          <legend>Traer desde LinkedIn</legend>
-          <p><label>Link del posteo (público)<br><input type="url" id="li-url" size="60" placeholder="https://lnkd.in/... o https://www.linkedin.com/posts/..."></label>
-            <button type="button" id="b-traer">Traer y completar</button></p>
-          <p><small>Completa título, texto, autor e imágenes. Revisá todo antes de crear el borrador.</small></p>
-        </fieldset>
-        <p><label>Título<br><input type="text" name="title" required maxlength="200" size="70"></label></p>
-        <p><label>Categoría<br><select name="categoryId" required></select></label></p>
-        <p><label>Autor (aparece como "Por ..." al principio)<br><select name="authorId" required></select></label></p>
+        <div class="tarjeta linkedin">
+          <h2>Traer desde LinkedIn <small>opcional</small></h2>
+          <div class="en-linea"><label class="crece">Link del posteo (público)<input type="url" id="li-url" placeholder="https://lnkd.in/... o https://www.linkedin.com/posts/..."></label>
+            <button type="button" class="boton" id="b-traer">Traer y completar</button></div>
+          <p class="nota">Completa título, texto, autor e imágenes. Revisá todo antes de enviarlo.</p>
+        </div>
 
-        <p>Texto del blog (podés pegar con formato desde Word o Google Docs):</p>
-        <p id="barra">
-          <button type="button" data-cmd="bold"><b>Negrita</b></button>
-          <button type="button" data-cmd="italic"><i>Cursiva</i></button>
-          <button type="button" data-cmd="formatBlock" data-valor="h2">Título</button>
-          <button type="button" data-cmd="formatBlock" data-valor="h3">Subtítulo</button>
-          <button type="button" data-cmd="formatBlock" data-valor="p">Párrafo</button>
-          <button type="button" data-cmd="insertUnorderedList">Lista</button>
-          <button type="button" data-cmd="insertOrderedList">Lista numerada</button>
-          <button type="button" id="b-enlace">Enlace</button>
-        </p>
-        <p><small>Podés pegar imágenes (Ctrl+V) o arrastrarlas al texto: se agregan solas a la lista de abajo.</small></p>
-        <div id="editor" contenteditable="true" style="border:1px solid #888; min-height:300px; padding:8px; max-width:800px"></div>
-
-        <h3>Imágenes</h3>
-        <p id="limites"></p>
-        <p><input type="file" id="archivos" accept="image/jpeg,image/png,image/webp" multiple></p>
-        <ol id="imagenes"></ol>
-        <p><label><input type="radio" name="destacada" value="" checked> Sin imagen destacada</label></p>
-        <p><button type="button" id="b-carrusel">Insertar las imágenes como carrusel</button>
-          <small>(junta en un carrusel, donde está el cursor, las imágenes que todavía no están en el texto)</small></p>
-
-        <p id="editando" hidden style="background:#F5F6F7;border-left:4px solid #939598;padding:6px 10px;max-width:800px"></p>
-        <p><button type="button" id="b-previa">Vista previa</button></p>
-        <div style="display:flex;flex-wrap:wrap;gap:16px;max-width:820px">
-          <div style="flex:1 1 300px;border:1px solid #BCBEC0;border-radius:6px;padding:10px">
-            <button type="button" id="b-guardar" style="padding:8px 14px">Guardar en la app</button>
-            <p style="margin:6px 0 0"><small>Queda guardado acá para seguirlo después. <b>No se manda nada a la web.</b></small></p>
+        <div class="tarjeta">
+          <h2>El blog</h2>
+          <label>Título<input type="text" name="title" required maxlength="200"></label>
+          <div class="dos"><label>Categoría<select name="categoryId" required></select></label>
+            <label>Autor <small>aparece como «Por …» al principio</small><select name="authorId" required></select></label></div>
+          <div class="rotulo" id="rotulo-texto">Texto <small>podés pegar con formato desde Word o Google Docs, y pegar o arrastrar imágenes</small></div>
+          <div class="editor-caja">
+            <div id="barra" role="toolbar" aria-label="Formato del texto">
+              <button type="button" data-cmd="bold" title="Negrita"><b>N</b></button>
+              <button type="button" data-cmd="italic" title="Cursiva"><i>C</i></button>
+              <span class="corte"></span>
+              <button type="button" data-cmd="formatBlock" data-valor="h2">Título</button>
+              <button type="button" data-cmd="formatBlock" data-valor="h3">Subtítulo</button>
+              <button type="button" data-cmd="formatBlock" data-valor="p">Párrafo</button>
+              <span class="corte"></span>
+              <button type="button" data-cmd="insertUnorderedList">Lista</button>
+              <button type="button" data-cmd="insertOrderedList">Lista numerada</button>
+              <button type="button" id="b-enlace">Enlace</button>
+            </div>
+            <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rotulo-texto"></div>
           </div>
-          <div style="flex:1 1 300px;border:2px solid #20759E;border-radius:6px;padding:10px;background:#EAF3F8">
-            <button type="submit" id="b-crear" style="padding:8px 14px;background:#20759E;color:#fff;border:0;border-radius:4px;font-weight:bold">Enviar a WordPress como borrador</button>
-            <p style="margin:6px 0 0"><small>Lo carga en la web <b>como borrador, sin publicar</b>, para que Facundo lo revise y lo publique.</small></p>
-          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Imágenes</h2>
+          <div class="en-linea"><label class="boton" for="archivos">Elegir imágenes</label>
+            <input type="file" id="archivos" class="oculto" accept="image/jpeg,image/png,image/webp" multiple>
+            <span class="nota" id="limites"></span></div>
+          <ol id="imagenes" class="imagenes"></ol>
+          <div class="en-linea separada"><label class="opcion"><input type="radio" name="destacada" value="" checked> Sin imagen destacada</label>
+            <button type="button" class="boton" id="b-carrusel">Insertar como carrusel</button>
+            <span class="nota">Junta en un carrusel, donde está el cursor, las imágenes que todavía no están en el texto.</span></div>
+        </div>
+
+        <div class="acciones">
+          <button type="button" class="boton" id="b-previa">Vista previa</button>
+          <span class="empuje"></span>
+          <div class="accion"><button type="button" class="boton" id="b-guardar">Guardar en la app</button><small>Para seguirlo después. No va a la web.</small></div>
+          <div class="accion"><button type="submit" class="boton principal" id="b-crear">Enviar a WordPress como borrador</button><small>Llega a la web sin publicar.</small></div>
         </div>
       </form>
       <div id="resultado"></div>
-      <div id="vista" hidden>
-        <hr>
-        <p><i>Vista previa aproximada: muestra el contenido tal como se va a enviar. El diseño final lo pone la web.</i></p>
-        <div id="vista-contenido" style="max-width:800px"></div>
-        <hr>
+      <div id="vista" class="tarjeta" hidden>
+        <p class="nota">Vista previa aproximada: muestra el contenido tal como se va a enviar. El diseño final lo pone la web.</p>
+        <div id="vista-contenido"></div>
       </div>
     </section>
 
     <section id="v-lista" hidden>
       <h2>Guardados en la app</h2>
-      <p><small>Blogs a medio armar. Todavía no se mandaron a la web.</small></p>
-      <ul id="guardados"></ul>
+      <p class="nota">Blogs a medio armar. Todavía no se mandaron a la web.</p>
+      <ul id="guardados" class="lista"></ul>
       <h2>Enviados a WordPress</h2>
-      <p><small>Borradores que ya están en la web, con su estado actual.</small></p>
-      <ul id="borradores"></ul>
+      <p class="nota">Borradores que ya están en la web, con su estado actual.</p>
+      <ul id="borradores" class="lista"></ul>
     </section>
 
     <section id="v-autores" hidden>
-      <h2>Autores</h2>
-      <p>Los que se pueden elegir al crear un blog. Salen como "Por Nombre · Cargo".</p>
-      <form id="f-autor">
-        <p><label>Nombre<br><input type="text" name="name" required maxlength="100"></label></p>
-        <p><label>Cargo (opcional)<br><input type="text" name="role" maxlength="100"></label></p>
-        <p><label>Enlace, por ejemplo LinkedIn (opcional)<br><input type="text" name="linkUrl" maxlength="300" size="50"></label></p>
-        <p><label>Foto (opcional, JPG, PNG o WebP, cuadrada se ve mejor)<br><input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label></p>
-        <p><button type="submit">Agregar autor</button></p>
+      <p class="intro">Los que se pueden elegir al crear un blog. Salen como «Por Nombre · Cargo».</p>
+      <ul id="autores" class="lista"></ul>
+      <form id="f-autor" class="tarjeta">
+        <h2>Agregar un autor</h2>
+        <div class="dos"><label>Nombre<input type="text" name="name" required maxlength="100"></label>
+          <label>Cargo <small>opcional</small><input type="text" name="role" maxlength="100"></label></div>
+        <label>Enlace, por ejemplo LinkedIn <small>opcional</small><input type="text" name="linkUrl" maxlength="300"></label>
+        <label>Foto <small>opcional: JPG, PNG o WebP, cuadrada se ve mejor</small><input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+        <button class="boton principal" type="submit">Agregar autor</button>
       </form>
-      <ul id="autores"></ul>
     </section>
 
     <section id="v-usuarios" hidden>
-      <h2>Usuarios</h2>
-      <form id="f-invitar">
-        <p><label>Correo<br><input type="email" name="email" required></label></p>
-        <p><label>Nombre<br><input type="text" name="name" required maxlength="100"></label></p>
-        <p><button type="submit">Invitar</button></p>
+      <p class="intro" id="ayuda-usuarios"></p>
+      <ul id="usuarios" class="lista"></ul>
+      <form id="f-invitar" class="tarjeta">
+        <h2 id="titulo-invitar">Invitar a alguien</h2>
+        <div class="dos"><label>Correo<input type="email" name="email" required></label>
+          <label>Nombre<input type="text" name="name" required maxlength="100"></label></div>
+        <button class="boton principal" type="submit" id="b-invitar">Invitar</button>
       </form>
-      <ul id="usuarios"></ul>
     </section>
-  </section>
+    </main>
+  </div>
+  <div id="mensaje" role="status" hidden></div>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=marca1"></script>
 </body>
 </html>

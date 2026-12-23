@@ -53,6 +53,8 @@ async function requiereSesion(req, res) {
   try { p = jwt.verify(tk, config.jwtSecret); } catch { return res.status(401).json({ error: 'La sesión venció. Iniciá sesión de nuevo.' }); }
   const user = await prisma.user.findUnique({ where: { id: p.sub } });
   if (!user || !user.active) return res.status(401).json({ error: 'La sesión ya no es válida.' });
+  // La sesión tiene que ser de la misma persona que Cloudflare dice que está del otro lado.
+  if (req.pase && req.pase.email !== user.email) return res.status(401).json({ error: 'La sesión es de otra cuenta.' });
   if (user.passwordChangedAt && p.emitido < user.passwordChangedAt.getTime()) return res.status(401).json({ error: 'La contraseña cambió. Iniciá sesión de nuevo.' });
   req.user = user;
   return null;
