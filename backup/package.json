@@ -1,0 +1,8 @@
+{
+  "name": "blogs-respaldo-base",
+  "private": true,
+  "description": "Servicio cron de Railway: respaldo nocturno de la base al bucket de Neon y copia a Cloudflare R2 (ver respaldo-base.js)",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1139.0"
+  }
+}

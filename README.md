@@ -23,4 +23,6 @@ Hechas: Fase 1 (base), Fase 2 (usuarios, invitación, login, recuperación de co
 
 API de la Fase 3 (todas con sesión): `GET /api/categories`, `GET /api/drafts`, `POST /api/drafts` (multipart: `title`, `categoryId`, `author` opcional, `html`, `featured` opcional, y las imágenes en `imagenes`; en el `html` cada imagen es `<img data-imagen="N">`). Siempre crea el borrador con estado `draft`. La etiqueta `publicador` conviene crearla a mano en WordPress.
 
+## Respaldo
 
+Servicio aparte en Railway (`respaldo-base`, código en `backup/`): todas las noches a las 03:00 de Argentina copia la base a dos depósitos (Neon y Cloudflare R2), en la carpeta `blogs/`. Guarda los últimos 7 días, 4 semanas y 12 meses. El resultado de cada noche queda en `blogs/estado/base.json`.
