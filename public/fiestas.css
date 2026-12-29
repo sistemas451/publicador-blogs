@@ -1,0 +1,66 @@
+/* Adornos de fin de año (ver fiestas.js). Nada de esto recibe clics, salvo la cruz del cartel. */
+.fiestas-guirnalda { position: fixed; top: 0; left: 0; right: 0; height: 24px; z-index: 45; display: flex; overflow: hidden; pointer-events: none; }
+.fiestas-guirnalda i { position: relative; flex: 0 0 44px; height: 9px; box-sizing: border-box; border: 0 solid #2b7a4b; border-bottom-width: 2px; border-radius: 0 0 50% 50%; }
+.fiestas-guirnalda i::after { content: ''; position: absolute; left: 50%; top: 8px; width: 8px; height: 11px; margin-left: -4px; border-radius: 45% 45% 50% 50%; background: #ff5a4f; box-shadow: 0 0 7px 1px #ff5a4f; animation: fiestas-titila 2.4s ease-in-out infinite; }
+.fiestas-guirnalda i:nth-child(4n+2)::after { background: #ffd23f; box-shadow: 0 0 7px 1px #ffd23f; animation-delay: -.6s; }
+.fiestas-guirnalda i:nth-child(4n+3)::after { background: #35c46f; box-shadow: 0 0 7px 1px #35c46f; animation-delay: -1.2s; }
+.fiestas-guirnalda i:nth-child(4n)::after { background: #4fc3ff; box-shadow: 0 0 7px 1px #4fc3ff; animation-delay: -1.8s; }
+@keyframes fiestas-titila { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.fiestas-cartel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 30px 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #dfe5ea; box-shadow: 0 6px 20px -8px rgba(0, 40, 70, .35); color: #0f2c40; font-size: 12px; line-height: 1.35; text-align: left; pointer-events: none; }
+.fiestas-cartel svg { width: 34px; height: 43px; flex: none; }
+.fiestas-cartel b { display: block; font-size: 14px; font-weight: 700; color: #0f2c40; }
+.fiestas-cartel span { display: block; color: #566472; }
+.fiestas-cartel button { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: #566472; font-size: 17px; line-height: 1; cursor: pointer; pointer-events: auto; }
+.fiestas-cartel button:hover { background: #eef2f5; color: #0f2c40; }
+.fiestas-foquitos circle { animation: fiestas-titila 1.8s ease-in-out infinite; }
+.fiestas-foquitos circle:nth-child(3n+2) { animation-delay: -.6s; }
+.fiestas-foquitos circle:nth-child(3n) { animation-delay: -1.2s; }
+
+/* En las apps, luces más chicas para no rozar el menú de arriba */
+.fiestas-guirnalda:not(.fiestas-grande) i { height: 5px; }
+.fiestas-guirnalda:not(.fiestas-grande) i::after { top: 4px; width: 6px; height: 8px; margin-left: -3px; }
+
+/* Portal: cartel más grande a la izquierda, trineo y nieve */
+.fiestas-portal { right: auto; left: 20px; bottom: 20px; gap: 16px; padding: 14px 40px 14px 18px; border-radius: 16px; font-size: 14px; }
+.fiestas-portal svg { width: 66px; height: 84px; }
+.fiestas-portal b { font-size: 20px; margin-bottom: 2px; }
+.fiestas-trineo { position: fixed; top: 84px; left: 100%; z-index: 30; display: flex; gap: 2px; font-size: 30px; line-height: 1; white-space: nowrap; pointer-events: none; animation: fiestas-vuela 40s linear 2s infinite; }
+.fiestas-trineo span { animation: fiestas-trota .9s ease-in-out infinite alternate; }
+.fiestas-trineo span:nth-child(even) { animation-delay: -.45s; }
+@keyframes fiestas-vuela { 0% { transform: translateX(0); } 45%, 100% { transform: translateX(calc(-100vw - 100% - 40px)); } }
+@keyframes fiestas-trota { to { transform: translateY(-5px); } }
+.fiestas-nieve { position: fixed; inset: 0; z-index: 29; overflow: hidden; pointer-events: none; }
+.fiestas-nieve i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #c3dcec; opacity: .9; animation: fiestas-cae 14s linear infinite; }
+@keyframes fiestas-cae { to { transform: translate(40px, calc(100vh + 20px)); } }
+.fiestas-nieve i:nth-child(1) { left: 37%; width: 7px; height: 7px; animation-duration: 16s; animation-delay: -7s; }
+.fiestas-nieve i:nth-child(2) { left: 74%; width: 6px; height: 6px; animation-duration: 12s; animation-delay: -14s; }
+.fiestas-nieve i:nth-child(3) { left: 11%; width: 5px; height: 5px; animation-duration: 17s; animation-delay: -2s; }
+.fiestas-nieve i:nth-child(4) { left: 48%; width: 4px; height: 4px; animation-duration: 13s; animation-delay: -9s; }
+.fiestas-nieve i:nth-child(5) { left: 85%; width: 7px; height: 7px; animation-duration: 18s; animation-delay: -16s; }
+.fiestas-nieve i:nth-child(6) { left: 22%; width: 6px; height: 6px; animation-duration: 14s; animation-delay: -4s; }
+.fiestas-nieve i:nth-child(7) { left: 59%; width: 5px; height: 5px; animation-duration: 19s; animation-delay: -11s; }
+.fiestas-nieve i:nth-child(8) { left: 96%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -18s; }
+.fiestas-nieve i:nth-child(9) { left: 33%; width: 7px; height: 7px; animation-duration: 11s; animation-delay: -6s; }
+.fiestas-nieve i:nth-child(10) { left: 70%; width: 6px; height: 6px; animation-duration: 16s; animation-delay: -13s; }
+.fiestas-nieve i:nth-child(11) { left: 7%; width: 5px; height: 5px; animation-duration: 12s; animation-delay: -1s; }
+.fiestas-nieve i:nth-child(12) { left: 44%; width: 4px; height: 4px; animation-duration: 17s; animation-delay: -8s; }
+.fiestas-nieve i:nth-child(13) { left: 81%; width: 7px; height: 7px; animation-duration: 13s; animation-delay: -15s; }
+.fiestas-nieve i:nth-child(14) { left: 18%; width: 6px; height: 6px; animation-duration: 18s; animation-delay: -3s; }
+.fiestas-nieve i:nth-child(15) { left: 55%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: -10s; }
+.fiestas-nieve i:nth-child(16) { left: 92%; width: 4px; height: 4px; animation-duration: 19s; animation-delay: -17s; }
+.fiestas-nieve i:nth-child(17) { left: 29%; width: 7px; height: 7px; animation-duration: 15s; animation-delay: -5s; }
+.fiestas-nieve i:nth-child(18) { left: 66%; width: 6px; height: 6px; animation-duration: 11s; animation-delay: -12s; }
+
+@media (max-width: 760px) {
+  .fiestas-cartel { display: none; }
+  .fiestas-portal { display: flex; left: 12px; right: auto; bottom: 12px; gap: 10px; padding: 8px 32px 8px 12px; font-size: 12px; }
+  .fiestas-portal svg { width: 34px; height: 43px; }
+  .fiestas-portal b { font-size: 15px; }
+  .fiestas-trineo { font-size: 22px; top: 74px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fiestas-guirnalda i::after, .fiestas-foquitos circle { animation: none; }
+  .fiestas-trineo, .fiestas-nieve { display: none; }
+}
+@media print { .fiestas-guirnalda, .fiestas-cartel, .fiestas-trineo, .fiestas-nieve { display: none !important; } }
