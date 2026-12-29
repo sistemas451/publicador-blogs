@@ -1,4 +1,4 @@
-/* Adornos de fin de año (ver fiestas.js). Nada de esto recibe clics, salvo la cruz del cartel. */
+/* Adornos de fin de año (ver fiestas.js). Nada de esto recibe clics. */
 .fiestas-guirnalda { position: fixed; top: 0; left: 0; right: 0; height: 24px; z-index: 45; display: flex; overflow: hidden; pointer-events: none; }
 .fiestas-guirnalda i { position: relative; flex: 0 0 44px; height: 9px; box-sizing: border-box; border: 0 solid #2b7a4b; border-bottom-width: 2px; border-radius: 0 0 50% 50%; }
 .fiestas-guirnalda i::after { content: ''; position: absolute; left: 50%; top: 8px; width: 8px; height: 11px; margin-left: -4px; border-radius: 45% 45% 50% 50%; background: #ff5a4f; box-shadow: 0 0 7px 1px #ff5a4f; animation: fiestas-titila 2.4s ease-in-out infinite; }
@@ -7,12 +7,8 @@
 .fiestas-guirnalda i:nth-child(4n)::after { background: #4fc3ff; box-shadow: 0 0 7px 1px #4fc3ff; animation-delay: -1.8s; }
 @keyframes fiestas-titila { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 
-.fiestas-cartel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 30px 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #dfe5ea; box-shadow: 0 6px 20px -8px rgba(0, 40, 70, .35); color: #0f2c40; font-size: 12px; line-height: 1.35; text-align: left; pointer-events: none; }
-.fiestas-cartel svg { width: 34px; height: 43px; flex: none; }
-.fiestas-cartel b { display: block; font-size: 14px; font-weight: 700; color: #0f2c40; }
-.fiestas-cartel span { display: block; color: #566472; }
-.fiestas-cartel button { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: #566472; font-size: 17px; line-height: 1; cursor: pointer; pointer-events: auto; }
-.fiestas-cartel button:hover { background: #eef2f5; color: #0f2c40; }
+.fiestas-arbol { position: fixed; right: 14px; bottom: 10px; z-index: 40; width: 40px; height: 51px; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0, 40, 70, .28)); }
+.fiestas-arbol svg { display: block; width: 100%; height: 100%; }
 .fiestas-foquitos circle { animation: fiestas-titila 1.8s ease-in-out infinite; }
 .fiestas-foquitos circle:nth-child(3n+2) { animation-delay: -.6s; }
 .fiestas-foquitos circle:nth-child(3n) { animation-delay: -1.2s; }
@@ -21,10 +17,72 @@
 .fiestas-guirnalda:not(.fiestas-grande) i { height: 5px; }
 .fiestas-guirnalda:not(.fiestas-grande) i::after { top: 4px; width: 6px; height: 8px; margin-left: -3px; }
 
-/* Portal: cartel más grande a la izquierda, trineo y nieve */
-.fiestas-portal { right: auto; left: 20px; bottom: 20px; gap: 16px; padding: 14px 40px 14px 18px; border-radius: 16px; font-size: 14px; }
-.fiestas-portal svg { width: 66px; height: 84px; }
-.fiestas-portal b { font-size: 20px; margin-bottom: 2px; }
+/* 2026 que se convierte en 2027 (una vez por día, dura 5 segundos) */
+.fiestas-festejo { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle, rgba(0, 38, 62, .88), rgba(0, 38, 62, .55) 60%, rgba(0, 38, 62, .35)); animation: fiestas-entra-sale 5.2s ease both; }
+.fiestas-anio { display: flex; font: 900 clamp(84px, 17vw, 210px)/1.1 Archivo, "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; }
+.fiestas-anio em, .fiestas-anio b, .fiestas-globos i { color: #f4bf3a; background: linear-gradient(180deg, #fff3b8 8%, #f7c948 45%, #d9921a 78%, #ffe08a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.fiestas-anio em { font-style: normal; }
+.fiestas-anio span { position: relative; display: block; height: 1.1em; overflow: hidden; }
+.fiestas-anio b { display: block; height: 1.1em; font-weight: 900; animation: fiestas-gira .9s cubic-bezier(.5, -.3, .3, 1.3) 1.5s both; }
+.fiestas-bajada { margin-top: 4px; color: #fff; font: 600 clamp(18px, 2.4vw, 30px)/1.3 Archivo, "Segoe UI", system-ui, sans-serif; }
+.fiestas-papelitos i { position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px; background: #f7c948; opacity: 0; animation: fiestas-papelito 2.8s ease-in 1.9s both; }
+.fiestas-papelitos i:nth-child(4n+2) { background: #ff5a4f; }
+.fiestas-papelitos i:nth-child(4n+3) { background: #4fc3ff; }
+.fiestas-papelitos i:nth-child(4n) { background: #35c46f; }
+@keyframes fiestas-entra-sale { 0%, 100% { opacity: 0; } 9%, 87% { opacity: 1; } }
+@keyframes fiestas-gira { to { transform: translateY(-100%); } }
+@keyframes fiestas-papelito { 0% { opacity: 1; transform: none; } 100% { opacity: 1; transform: translate(30px, 105vh) rotate(620deg); } }
+.fiestas-papelitos i:nth-child(1) { left: 3%; animation-delay: 1.70s; }
+.fiestas-papelitos i:nth-child(2) { left: 44%; animation-delay: 2.55s; }
+.fiestas-papelitos i:nth-child(3) { left: 85%; animation-delay: 2.25s; }
+.fiestas-papelitos i:nth-child(4) { left: 26%; animation-delay: 1.95s; }
+.fiestas-papelitos i:nth-child(5) { left: 67%; animation-delay: 2.80s; }
+.fiestas-papelitos i:nth-child(6) { left: 8%; animation-delay: 2.50s; }
+.fiestas-papelitos i:nth-child(7) { left: 49%; animation-delay: 2.20s; }
+.fiestas-papelitos i:nth-child(8) { left: 90%; animation-delay: 1.90s; }
+.fiestas-papelitos i:nth-child(9) { left: 31%; animation-delay: 2.75s; }
+.fiestas-papelitos i:nth-child(10) { left: 72%; animation-delay: 2.45s; }
+.fiestas-papelitos i:nth-child(11) { left: 13%; animation-delay: 2.15s; }
+.fiestas-papelitos i:nth-child(12) { left: 54%; animation-delay: 1.85s; }
+.fiestas-papelitos i:nth-child(13) { left: 95%; animation-delay: 2.70s; }
+.fiestas-papelitos i:nth-child(14) { left: 36%; animation-delay: 2.40s; }
+.fiestas-papelitos i:nth-child(15) { left: 77%; animation-delay: 2.10s; }
+.fiestas-papelitos i:nth-child(16) { left: 18%; animation-delay: 1.80s; }
+.fiestas-papelitos i:nth-child(17) { left: 59%; animation-delay: 2.65s; }
+.fiestas-papelitos i:nth-child(18) { left: 0%; animation-delay: 2.35s; }
+.fiestas-papelitos i:nth-child(19) { left: 41%; animation-delay: 2.05s; }
+.fiestas-papelitos i:nth-child(20) { left: 82%; animation-delay: 1.75s; }
+.fiestas-papelitos i:nth-child(21) { left: 23%; animation-delay: 2.60s; }
+.fiestas-papelitos i:nth-child(22) { left: 64%; animation-delay: 2.30s; }
+.fiestas-papelitos i:nth-child(23) { left: 5%; animation-delay: 2.00s; }
+.fiestas-papelitos i:nth-child(24) { left: 46%; animation-delay: 1.70s; }
+.fiestas-papelitos i:nth-child(25) { left: 87%; animation-delay: 2.55s; }
+.fiestas-papelitos i:nth-child(26) { left: 28%; animation-delay: 2.25s; }
+.fiestas-papelitos i:nth-child(27) { left: 69%; animation-delay: 1.95s; }
+.fiestas-papelitos i:nth-child(28) { left: 10%; animation-delay: 2.80s; }
+.fiestas-papelitos i:nth-child(29) { left: 51%; animation-delay: 2.50s; }
+.fiestas-papelitos i:nth-child(30) { left: 92%; animation-delay: 2.20s; }
+.fiestas-papelitos i:nth-child(31) { left: 33%; animation-delay: 1.90s; }
+.fiestas-papelitos i:nth-child(32) { left: 74%; animation-delay: 2.75s; }
+.fiestas-papelitos i:nth-child(33) { left: 15%; animation-delay: 2.45s; }
+.fiestas-papelitos i:nth-child(34) { left: 56%; animation-delay: 2.15s; }
+.fiestas-papelitos i:nth-child(35) { left: 97%; animation-delay: 1.85s; }
+.fiestas-papelitos i:nth-child(36) { left: 38%; animation-delay: 2.70s; }
+.fiestas-papelitos i:nth-child(37) { left: 79%; animation-delay: 2.40s; }
+.fiestas-papelitos i:nth-child(38) { left: 20%; animation-delay: 2.10s; }
+.fiestas-papelitos i:nth-child(39) { left: 61%; animation-delay: 1.80s; }
+.fiestas-papelitos i:nth-child(40) { left: 2%; animation-delay: 2.65s; }
+
+/* Portal: globos 2027 al lado del saludo, árbol más grande, trineo y nieve */
+.fiestas-globos { position: absolute; top: 122px; right: max(24px, calc(50vw - 570px)); z-index: 28; text-align: center; pointer-events: none; }
+.fiestas-globos div { display: flex; gap: 3px; justify-content: center; }
+.fiestas-globos i { position: relative; font: 900 62px/1 Archivo, "Segoe UI", system-ui, sans-serif; filter: drop-shadow(0 3px 3px rgba(120, 75, 0, .35)); animation: fiestas-flota 3s ease-in-out infinite alternate; }
+.fiestas-globos i:nth-child(2) { animation-delay: -.9s; }
+.fiestas-globos i:nth-child(3) { animation-delay: -1.8s; }
+.fiestas-globos i:nth-child(4) { animation-delay: -2.6s; }
+.fiestas-globos span { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; background: #004669; color: #fff; font-size: 13px; font-weight: 600; }
+.fiestas-grande ~ .fiestas-arbol { left: 20px; right: auto; bottom: 14px; width: 74px; height: 94px; }
+@keyframes fiestas-flota { from { transform: translateY(3px) rotate(-3deg); } to { transform: translateY(-6px) rotate(3deg); } }
 .fiestas-trineo { position: fixed; top: 84px; left: 100%; z-index: 30; display: flex; gap: 2px; font-size: 30px; line-height: 1; white-space: nowrap; pointer-events: none; animation: fiestas-vuela 40s linear 2s infinite; }
 .fiestas-trineo span { animation: fiestas-trota .9s ease-in-out infinite alternate; }
 .fiestas-trineo span:nth-child(even) { animation-delay: -.45s; }
@@ -53,14 +111,12 @@
 .fiestas-nieve i:nth-child(18) { left: 66%; width: 6px; height: 6px; animation-duration: 11s; animation-delay: -12s; }
 
 @media (max-width: 760px) {
-  .fiestas-cartel { display: none; }
-  .fiestas-portal { display: flex; left: 12px; right: auto; bottom: 12px; gap: 10px; padding: 8px 32px 8px 12px; font-size: 12px; }
-  .fiestas-portal svg { width: 34px; height: 43px; }
-  .fiestas-portal b { font-size: 15px; }
+  .fiestas-arbol { display: none; }
   .fiestas-trineo { font-size: 22px; top: 74px; }
 }
+@media (max-width: 1080px) { .fiestas-globos { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .fiestas-guirnalda i::after, .fiestas-foquitos circle { animation: none; }
+  .fiestas-guirnalda i::after, .fiestas-foquitos circle, .fiestas-globos i { animation: none; }
   .fiestas-trineo, .fiestas-nieve { display: none; }
 }
-@media print { .fiestas-guirnalda, .fiestas-cartel, .fiestas-trineo, .fiestas-nieve { display: none !important; } }
+@media print { .fiestas-guirnalda, .fiestas-arbol, .fiestas-globos, .fiestas-festejo, .fiestas-trineo, .fiestas-nieve { display: none !important; } }

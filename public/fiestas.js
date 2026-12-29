@@ -17,8 +17,7 @@
   };
 
   const faltan = Math.round((Date.parse('2027-01-01') - Date.parse(hoy)) / 864e5);
-  const titulo = faltan > 0 ? 'Chau 2026, hola 2027' : '¡Feliz 2027!';
-  const bajada = faltan > 1 ? `Faltan ${faltan} días para el año nuevo` : faltan === 1 ? '¡Hoy se termina el año!' : 'Que sea un gran año para todos';
+  const bajada = faltan > 1 ? `Faltan ${faltan} días` : faltan === 1 ? '¡Hoy se termina el año!' : '¡Feliz año nuevo!';
 
   const ARBOL = `<svg viewBox="0 0 60 76" aria-hidden="true">
     <rect x="26" y="62" width="8" height="10" rx="1" fill="#8a5a35"/>
@@ -44,16 +43,28 @@
       document.body.append(nieve, trineo);
     }
 
-    let cerrado = false;
-    try { cerrado = localStorage.getItem('fiestas-2027') === 'no'; } catch { /* sin almacenamiento: se muestra */ }
-    if (cerrado) return;
-    const cartel = crear('fiestas-cartel' + (portal ? ' fiestas-portal' : ''),
-      `${ARBOL}<div><b>${titulo}</b><span>${bajada}${portal ? ' 🎁' : ''}</span></div><button type="button" aria-label="Cerrar el saludo" title="Cerrar">×</button>`);
-    cartel.querySelector('button').addEventListener('click', () => {
-      cartel.remove();
-      try { localStorage.setItem('fiestas-2027', 'no'); } catch { /* se vuelve a mostrar en la próxima visita */ }
-    });
-    document.body.append(cartel);
+    const arbol = crear('fiestas-arbol', ARBOL);
+    arbol.setAttribute('aria-hidden', 'true');
+    document.body.append(arbol);
+    if (portal) {
+      const globos = crear('fiestas-globos', `<div><i>2</i><i>0</i><i>2</i><i>7</i></div><span>${bajada}</span>`);
+      document.body.append(globos);
+    }
+    festejo();
+  }
+
+  // Una vez por día en cada aplicación: 2026 se convierte en 2027, caen papelitos y se va solo.
+  function festejo() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (localStorage.getItem('fiestas-dia') === hoy) return;
+      localStorage.setItem('fiestas-dia', hoy);
+    } catch { return; }
+    const f = crear('fiestas-festejo', `<div class="fiestas-papelitos">${'<i></i>'.repeat(40)}</div>
+      <div class="fiestas-anio"><em>202</em><span><b>6</b><b>7</b></span></div><div class="fiestas-bajada">${bajada}</div>`);
+    f.setAttribute('aria-hidden', 'true');
+    document.body.append(f);
+    setTimeout(() => f.remove(), 5200);
   }
   if (document.body) armar(); else document.addEventListener('DOMContentLoaded', armar);
 })();
