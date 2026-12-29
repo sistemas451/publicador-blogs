@@ -49,11 +49,13 @@
     if (portal) {
       const globos = crear('fiestas-globos', `<div><i>2</i><i>0</i><i>2</i><i>7</i></div><span>${bajada}</span>`);
       document.body.append(globos);
+      festejo();
     }
-    festejo();
   }
 
-  // Una vez por día en cada aplicación: 2026 se convierte en 2027, caen papelitos y se va solo.
+  // Solo en el portal y una vez por día: el último cubo gira de 6 a 7, caen papelitos y se va solo.
+  // Los cubos copian la imagen de fin de año de Marketing.
+  const cubo = (frente, abajo) => `<div class="fiestas-cubo${abajo ? ' fiestas-gira' : ''}"><i>${frente}</i><i>${abajo || ''}</i><i></i><i></i><i></i></div>`;
   function festejo() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
@@ -61,10 +63,12 @@
       localStorage.setItem('fiestas-dia', hoy);
     } catch { return; }
     const f = crear('fiestas-festejo', `<div class="fiestas-papelitos">${'<i></i>'.repeat(40)}</div>
-      <div class="fiestas-anio"><em>202</em><span><b>6</b><b>7</b></span></div><div class="fiestas-bajada">${bajada}</div>`);
+      <div class="fiestas-deseos"><img src="/Logo.png" alt=""><p>Nuestros mejores<br>deseos para este</p></div>
+      <div class="fiestas-cubos">${['2', '0', '2'].map(n => cubo(n)).join('')}${cubo('6', '7')}</div>
+      <div class="fiestas-bajada">${bajada}</div>`);
     f.setAttribute('aria-hidden', 'true');
     document.body.append(f);
-    setTimeout(() => f.remove(), 5200);
+    setTimeout(() => f.remove(), 7000);
   }
   if (document.body) armar(); else document.addEventListener('DOMContentLoaded', armar);
 })();
